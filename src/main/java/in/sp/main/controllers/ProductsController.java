@@ -1,15 +1,15 @@
 package in.sp.main.controllers;
 
-import java.nio.file.Files;   
  
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.io.IOException;
+import java.util.Map;
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
+import org.springframework.beans.factory.annotation.Value;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import in.sp.main.urls.OtherUrls;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +34,10 @@ public class ProductsController
 {
 	@Autowired
 	ProductService productService;
+	
+	@Value("${CLOUDINARY_URL}")
+	private String cloudinaryUrl;
+	
 	@GetMapping("/addProducts")
 	public String openAddProductPage(
 			Model model,
@@ -57,15 +61,16 @@ public class ProductsController
 	        RedirectAttributes redirectAttributes
 			)
 	{
-		boolean status1 = saveImage(courseImage);
-		if(!status1)
+		try
 		{
-			System.out.println("course image not uploaded due to some error");
+			product.setCourseimageUrl(uploadImage(courseImage));
+			product.setTrainersimageUrl(uploadImage(trainerImage));
 		}
-		boolean status2 = saveImage(trainerImage);
-		if(!status2)
+		catch(Exception e)
 		{
-			System.out.println("trainers image not uploaded due to some error");
+			e.printStackTrace();
+			redirectAttributes.addAttribute("redirect_attr_error", "Image upload failed, course not added");
+			return "redirect:/addProducts";
 		}
 		boolean status = productService.addProductService(product);
 		if(status)
@@ -79,27 +84,15 @@ public class ProductsController
 		return "redirect:/addProducts";
 	}
 	
-	private boolean saveImage(MultipartFile file)
+	private String uploadImage(MultipartFile file) throws IOException
 	{
-		boolean status = false;
-		
-		try
+		if(file.isEmpty())
 		{
-			String fileName = file.getOriginalFilename();
-			Path filePath = Paths.get(OtherUrls.IMAGE_UPLOAD_FOLDER, fileName);
-			Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-			
-			status = true;
-			
+			return null;
 		}
-		catch(Exception e)
-		{
-			status = false;
-			e.printStackTrace();
-		}
-		
-		
-		return status;
+		Cloudinary cloudinary = new Cloudinary(cloudinaryUrl);
+		Map<?, ?> result = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap("folder", "crm"));
+		return result.get("secure_url").toString();
 	}
 	
 	@GetMapping("/productsList")
