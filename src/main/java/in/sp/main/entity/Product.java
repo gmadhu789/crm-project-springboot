@@ -90,6 +90,12 @@ public class Product
 	public void setCourseimage(MultipartFile file) {
 		this.courseimage = OtherUrls.IMAGE_UPLOAD_URL + file.getOriginalFilename();
 	}
+	public void setCourseimageUrl(String url) {
+		this.courseimage = url;
+	}
+	public void setTrainersimageUrl(String url) {
+		this.trainersimage = url;
+	}
 	public String getTrainersname() {
 		return trainersname;
 	}
