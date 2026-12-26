@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +25,13 @@ import org.springframework.validation.BindingResult;
 
 public class MainController 
 {
+
+	@Value("${ADMIN_EMAIL}")
+	private String adminEmail;
+
+	@Value("${ADMIN_PASSWORD}")
+	private String adminPassword;
+
 	@Autowired
 	EmpService empService;
 	
@@ -89,7 +97,7 @@ public class MainController
 			                   
 	{
 		String page = "login";
-		if(myemail.equals("admin@gmail.com") && mypass.equals("admin123"))
+		if(myemail.equals(adminEmail) && mypass.equals(adminPassword))
 		{
 			page ="profile-admin";
 		}
@@ -235,13 +243,4 @@ public class MainController
 	  }
 	
 }
-
-	
-
-
-
-
-
-
-
 
